@@ -30,6 +30,8 @@ jobs:
           npx cap init "Cube Rush" "com.lnuh.cuberush" --web-dir www
           npx cap add android
           npx cap sync android
+          sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
+          grep 'minSdkVersion = 24' android/variables.gradle
 
       - name: Build AAB
         working-directory: android
