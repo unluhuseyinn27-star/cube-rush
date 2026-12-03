@@ -3,9 +3,7 @@ name: Cube Rush Android
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/workflows/android.yml'
-      - 'blok-oyunu-v6-test.html'
+    branches: [main]
 
 jobs:
   build:
@@ -34,10 +32,8 @@ jobs:
           npx cap sync android
 
       - name: Build APK
-        run: |
-          cd android)
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        working-directory: android
+        run: bash gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
