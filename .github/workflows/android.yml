@@ -31,12 +31,24 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build APK
+      - name: Build AAB
         working-directory: android
-        run: bash gradlew assembleDebug
+        run: bash gradlew bundleRelease
 
-      - name: Upload APK
+      - name: Sign AAB
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD -keypass:env KEYSTORE_PASSWORD -signedjar Cube-Rush.aab android/app/build/outputs/bundle/release/app-release.aab cuberush
+          jarsigner -verify Cube-Rush.aab
+          rm -f "$RUNNER_TEMP/upload.jks"
+
+      - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Cube-Rush-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Cube-Rush-AAB
+          path: Cube-Rush.aab
