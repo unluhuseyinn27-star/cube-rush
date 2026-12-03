@@ -22,7 +22,8 @@ jobs:
           node-version: '22'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Prepare Cube Rush
         run: |
@@ -33,19 +34,11 @@ jobs:
           npx cap init "Cube Rush" "com.lnuh.cuberush" --web-dir www
           npx cap add android
           npx cap sync android
-
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
-
           sed -i 's/minSdkVersion = 23/minSdkVersion = 24/' android/variables.gradle
           sed -i 's/compileSdkVersion = 35/compileSdkVersion = 36/' android/variables.gradle
           sed -i 's/targetSdkVersion = 35/targetSdkVersion = 36/' android/variables.gradle
           sed -i 's/versionCode 1/versionCode 2/' android/app/build.gradle
-          sed -i 's/versionName "1.0"/versionName "1.0.1"/' android/app/build.gradle
-
           cat android/variables.gradle
-          grep 'minSdkVersion = 24' android/variables.gradle
-          grep 'compileSdkVersion = 36' android/variables.gradle
-          grep 'targetSdkVersion = 36' android/variables.gradle
 
       - name: Build AAB
         working-directory: android
